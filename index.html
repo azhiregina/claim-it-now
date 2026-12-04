@@ -1,72 +1,109 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>包裹没到手？—— 十分钟把该说的话说完</title>
+<title>Parcel marked delivered but never arrived? Write the claim letters in 3 minutes</title>
+<meta name="description" content="Free tool: when a courier marks your parcel delivered but it never arrived, generate the seller letter, the carrier letter, the chargeback letter and a phone script. No signup, nothing uploaded, runs in your browser.">
+<meta property="og:title" content="Parcel says delivered, but you never got it?">
+<meta property="og:description" content="Generate the claim letters — seller, carrier, chargeback — plus a phone script. Free, no signup, nothing leaves your browser.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
 <style>
   :root{
-    --ink:#16181d; --ink2:#4a4f5a; --ink3:#868c98;
-    --line:#e3e5e9; --bg:#fafafa; --card:#ffffff;
+    --ink:#15171c; --ink2:#484d58; --ink3:#858b97;
+    --line:#e2e4e9; --bg:#fafafa; --card:#fff;
     --accent:#1f5eff; --accent-soft:#eef3ff;
-    --warn:#c2410c; --ok:#0f7b52;
+    --warn:#b45309; --warn-soft:#fef6e7;
+    --ok:#0f7b52;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   }
-  .wrap{max-width:760px;margin:0 auto;padding:0 20px 120px}
+  .wrap{max-width:780px;margin:0 auto;padding:0 20px 140px}
 
-  /* ── 头 ───────────────────────────── */
-  header{padding:56px 0 36px;border-bottom:1px solid var(--line)}
-  h1{
-    margin:0 0 18px; font-size:clamp(26px,5.2vw,38px); line-height:1.28;
-    letter-spacing:-.02em; font-weight:800;
+  .topbar{display:flex;justify-content:flex-end;padding:16px 0 0}
+  .langbtn{
+    padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;
+    font:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;
   }
+  .langbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+  header{padding:26px 0 34px;border-bottom:1px solid var(--line)}
+  .freetag{
+    display:inline-block;background:#eafaf3;color:var(--ok);border:1px solid #b6e6d2;
+    font-size:11.5px;font-weight:800;letter-spacing:.05em;padding:4px 11px;border-radius:999px;
+    margin-bottom:16px;text-transform:uppercase;
+  }
+  h1{margin:0 0 16px;font-size:clamp(27px,5.4vw,40px);line-height:1.22;letter-spacing:-.022em;font-weight:800}
   h1 em{font-style:normal;color:var(--accent)}
-  .lede{margin:0;color:var(--ink2);font-size:17px;max-width:52ch}
+  .lede{margin:0;color:var(--ink2);font-size:17px;max-width:54ch}
   .lede b{color:var(--ink)}
-  .lede .small{display:block;margin-top:10px;font-size:14px;color:var(--ink3);line-height:1.65}
-  .cta-row{display:flex;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
-  .cta-row .btn{padding:12px 22px;font-size:14.5px}
-  .cta-note{font-size:12.5px;color:var(--ink3);line-height:1.5;max-width:26ch}
+  .lede .small{display:block;margin-top:10px;font-size:14px;color:var(--ink3);line-height:1.6}
 
-  /* ── 步骤 ─────────────────────────── */
-  .step{margin:44px 0 0}
-  .step-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .preview{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .preview .phead{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 16px;background:#f4f6f9;border-bottom:1px solid var(--line);
+    font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);
+  }
+  .preview .pbody{padding:16px 18px;font-size:13.5px;line-height:1.7;color:var(--ink2);
+                  max-height:180px;overflow:hidden;position:relative}
+  .preview .pbody b{color:var(--ink);font-weight:700}
+  .preview .pbody::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:52px;
+    background:linear-gradient(transparent,var(--card));
+  }
+  .cta-row{display:flex;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px 26px;border-radius:10px;border:0;cursor:pointer;
+    font:inherit;font-size:15.5px;font-weight:700;background:var(--ink);color:#fff;
+    transition:transform .1s,opacity .15s;
+  }
+  .btn:hover{opacity:.9}
+  .btn:active{transform:scale(.985)}
+  .btn.wide{width:100%;margin-top:28px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .cta-note{font-size:13px;color:var(--ink3)}
+
+  .step{margin:46px 0 0}
+  .step-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px;flex-wrap:wrap}
   .num{
-    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
-    background:var(--ink);color:#fff;font-size:13px;font-weight:700;
-    display:flex;align-items:center;justify-content:center;
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;
+    font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;
     position:relative;top:-1px;
   }
   .step-head h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
   .stepcount{margin-left:auto;font-size:12px;font-weight:600;color:var(--ink3);
              background:#f1f3f6;padding:4px 10px;border-radius:999px;white-space:nowrap}
   .hint{margin:0 0 18px 38px;color:var(--ink3);font-size:14px}
+  .hint b{color:var(--ink2)}
 
-  /* ── 表单 ─────────────────────────── */
   .grid{display:grid;gap:14px}
-  @media(min-width:600px){.grid.two{grid-template-columns:1fr 1fr}}
+  @media(min-width:620px){.grid.two{grid-template-columns:1fr 1fr}}
   label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+  .req{color:var(--accent);font-weight:800}
   input[type=text],input[type=date],input[type=number],select,textarea{
     width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:9px;
     font:inherit;font-size:15px;background:#fff;color:var(--ink);
-    transition:border-color .15s, box-shadow .15s;
+    transition:border-color .15s,box-shadow .15s;
   }
   input:focus,select:focus,textarea:focus{
     outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);
   }
+  input.bad,select.bad{border-color:#d97706;box-shadow:0 0 0 3px var(--warn-soft)}
   textarea{resize:vertical;min-height:74px}
   .field-note{font-size:12px;color:var(--ink3);margin-top:5px;line-height:1.5}
 
-  /* ── 选项卡片 ──────────────────────── */
   .choices{display:grid;gap:9px;margin-top:4px}
   .choice{
-    display:flex;gap:11px;align-items:flex-start;
-    padding:13px 15px;border:1px solid var(--line);border-radius:10px;
-    background:#fff;cursor:pointer;transition:border-color .14s,background .14s;
+    display:flex;gap:11px;align-items:flex-start;padding:13px 15px;
+    border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;
+    transition:border-color .14s,background .14s;
   }
   .choice:hover{border-color:#c9ced8}
   .choice input{margin:4px 0 0;accent-color:var(--accent);flex:0 0 auto}
@@ -74,274 +111,397 @@
   .choice small{display:block;color:var(--ink3);font-size:12.5px;margin-top:2px}
   .choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 
-  /* ── 按钮 ─────────────────────────── */
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:8px;
-    padding:14px 26px;border-radius:10px;border:0;cursor:pointer;
-    font:inherit;font-size:15.5px;font-weight:700;letter-spacing:.01em;
-    background:var(--ink);color:#fff;transition:transform .1s,opacity .15s;
-  }
-  .btn:hover{opacity:.9}
-  .btn:active{transform:scale(.985)}
-  .btn.wide{width:100%;margin-top:30px}
-  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
   .after-gen{margin:12px 0 0;text-align:center;font-size:12.5px;color:var(--ink3);line-height:1.6}
   .after-gen b{color:var(--ink2)}
 
-  /* ── 结果 ─────────────────────────── */
-  #out{display:none;margin-top:52px;padding-top:36px;border-top:2px solid var(--ink)}
-  .tabbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:20px;
-          scrollbar-width:none}
-  .tabbar::-webkit-scrollbar{display:none}
-  .tab{
-    flex:0 0 auto;padding:10px 17px;border-radius:999px;border:1px solid var(--line);
-    background:#fff;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer;
-    white-space:nowrap;transition:all .14s;
-  }
-  .tab:hover{border-color:#c9ced8}
-  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  #out{display:none;margin-top:54px;padding-top:36px;border-top:2px solid var(--ink)}
+  #out h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+  #out .outsub{margin:0 0 22px;color:var(--ink3);font-size:14px}
 
-  /* 主题栏 */
+  .cards{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-bottom:22px}
+  @media(max-width:540px){.cards{grid-template-columns:1fr}}
+  .card{
+    text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:11px;
+    background:#fff;cursor:pointer;transition:all .14s;font:inherit;
+  }
+  .card:hover{border-color:#c9ced8}
+  .card.on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .card.on .ctag{color:#a8bcdd}
+  .card .ctitle{display:block;font-size:14.5px;font-weight:700;margin-bottom:2px}
+  .card .ctag{display:block;font-size:12px;color:var(--ink3);line-height:1.4}
+
   .subjectbar{
     background:#f4f6f9;border:1px solid var(--line);border-radius:12px 12px 0 0;
     border-bottom:1px solid var(--line);padding:14px 18px;
     display:flex;gap:12px;align-items:flex-start;
   }
   .subjectbar .sbody{flex:1;min-width:0}
-  .subjectbar .slabel{
-    font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--ink3);margin-bottom:3px;
-  }
-  .subjectbar .stext{
-    font-size:14.5px;font-weight:600;line-height:1.45;color:var(--ink);
-    word-break:break-word;white-space:pre-line;
-  }
+  .slabel{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+          color:var(--ink3);margin-bottom:3px}
+  .subjectbar .stext{font-size:14.5px;font-weight:600;line-height:1.45;word-break:break-word}
   .mini{
-    flex:0 0 auto;padding:7px 14px;border-radius:8px;border:1px solid var(--line);
-    background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);
-    cursor:pointer;transition:all .14s;white-space:nowrap;
+    flex:0 0 auto;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;
+    font:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;
+    transition:all .14s;white-space:nowrap;
   }
   .mini:hover{border-color:var(--accent);color:var(--accent)}
   .mini.done{background:#eafaf3;border-color:#b6e6d2;color:var(--ok)}
 
-  /* 正文框 */
-  .letterbox{position:relative}
-  .bodywrap{
-    background:var(--card);border:1px solid var(--line);border-radius:0 0 12px 12px;
-    padding:20px 22px;
-  }
-  .bodyhead{
-    display:flex;justify-content:space-between;align-items:center;
-    padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #eef0f3;
-  }
+  .bodywrap{background:var(--card);border:1px solid var(--line);border-radius:0 0 12px 12px;padding:20px 22px}
+  .bodyhead{display:flex;justify-content:space-between;align-items:center;
+            padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #eef0f3;gap:10px}
   #letter{
     width:100%;border:0;padding:0;background:transparent;resize:vertical;
-    font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     color:var(--ink);min-height:240px;outline:none;overflow:hidden;
   }
   #letter.mono{font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
   .copyrow{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
-  .copyrow .btn{padding:12px 24px;font-size:14.5px}
+  .copyrow .btn{padding:12px 22px;font-size:14.5px}
   .copied{color:var(--ok);font-size:13.5px;font-weight:700;opacity:0;transition:opacity .25s}
   .copied.show{opacity:1}
   .wordcount{margin-left:auto;font-size:12.5px;color:var(--ink3)}
+  .editednote{font-size:11.5px;color:var(--warn);font-weight:700}
 
-  .checklist{
-    background:var(--card);border:1px solid var(--line);border-radius:12px;
-    padding:20px 22px;margin-top:20px;
+  .missing{
+    display:none;background:var(--warn-soft);border:1px solid #f2d9a8;border-radius:10px;
+    padding:12px 15px;margin-bottom:16px;font-size:13.5px;color:#7c4a03;line-height:1.6;
   }
-  .checklist h3{margin:0 0 12px;font-size:15px}
+  .missing.show{display:block}
+  .missing b{color:#5d3802}
+  .missing code{background:#fff;padding:1px 5px;border-radius:4px;font-size:12.5px;
+                border:1px solid #eddcc0;color:#8a5203}
+
+  .checklist{background:var(--card);border:1px solid var(--line);border-radius:12px;
+             padding:20px 22px;margin-top:22px}
+  .checklist h3{margin:0 0 4px;font-size:15px}
+  .checklist .csub{margin:0 0 14px;font-size:12.5px;color:var(--ink3)}
   .checklist ul{margin:0;padding-left:0;list-style:none}
-  .checklist li{
-    position:relative;padding-left:26px;margin-bottom:9px;font-size:14px;
-    color:var(--ink2);line-height:1.6;
-  }
-  .checklist li::before{
-    content:"□";position:absolute;left:0;top:-1px;font-size:16px;color:var(--ink3);
-  }
+  .checklist li{position:relative;padding-left:26px;margin-bottom:10px;font-size:14px;
+                color:var(--ink2);line-height:1.6}
+  .checklist li::before{content:"□";position:absolute;left:0;top:-1px;font-size:16px;color:var(--ink3)}
   .checklist li b{color:var(--ink)}
+  .checklist li.today::before{content:"★";color:var(--accent)}
+
+  /* 快递公司评级 */
+  .ratebox{background:var(--card);border:1px solid var(--line);border-radius:12px;
+           padding:22px;margin-top:14px}
+  .ratehead h3{margin:0 0 5px;font-size:15px}
+  .ratesub{margin:0 0 18px;font-size:12.5px;color:var(--ink3);line-height:1.6}
+  .ratedisplay{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .ratecarrier{font-size:14px;font-weight:700;color:var(--ink);max-width:44%;overflow:hidden;
+               text-overflow:ellipsis;white-space:nowrap}
+  .stars{display:flex;gap:3px}
+  .star{
+    background:none;border:0;font-size:29px;line-height:1;cursor:pointer;padding:0 1px;
+    color:#d6dae1;transition:color .12s,transform .1s;
+  }
+  .star:hover{transform:scale(1.14)}
+  .star.on{color:#f0a92c}
+  .star.preview{color:#f7c66a}
+  .ratelabel{font-size:13px;font-weight:700;color:var(--ink2)}
+  .ratehistory{margin-top:16px;padding-top:14px;border-top:1px solid #eef0f3;
+               font-size:12.5px;color:var(--ink3);line-height:1.75}
+  .ratehistory b{color:var(--ink2)}
+  .ratehistory .rrow{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+  .rateshare{margin-top:14px;display:none}
+  .rateshare.show{display:block}
+  .rateshare p{margin:0 0 9px;font-size:13px;color:var(--ink2);line-height:1.6}
 
   footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);
-         color:var(--ink3);font-size:12.5px;line-height:1.7}
+         color:var(--ink3);font-size:12.5px;line-height:1.75}
   footer b{color:var(--ink2)}
+
+  [data-zh]{display:none}
+  html[data-lang="zh"] [data-en]{display:none}
+  html[data-lang="zh"] [data-zh]{display:revert}
 </style>
 </head>
 <body>
 <div class="wrap">
 
+<div class="topbar">
+  <button class="langbtn" id="langbtn"><span data-en>中文</span><span data-zh>English</span></button>
+</div>
+
 <header>
-  <h1>包裹显示<b>已送达</b>，<br>但你没拿到？</h1>
+  <div class="freetag"><span data-en>Free · no signup · nothing leaves your browser</span><span data-zh>免费 · 不用注册 · 内容不出你的浏览器</span></div>
+  <h1>
+    <span data-en>Parcel says <em>delivered</em>.<br>You never got it.</span>
+    <span data-zh>包裹显示<em>已送达</em>。<br>但你没拿到。</span>
+  </h1>
   <p class="lede">
-    两步填完，直接拿到<b>三封能发出去的英文信</b> ——
-    给店家、给承运商、给信用卡，外加一份电话话术。<br>
-    <span class="small">界面上是中文说明，信是英文（加拿大这边的客服、银行都收英文）。
-    不用注册，不用装 app，不联网。</span>
+    <span data-en>Two steps, then you have <b>three ready-to-send letters</b> — to the seller, to the carrier, and to your card issuer — plus a phone script.
+      <span class="small">The letters are in English, because that's what Canadian support desks and banks accept. Costs nothing, asks for no email, and everything stays in this browser tab.</span>
+    </span>
+    <span data-zh>两步填完，直接拿到<b>三封能发出去的信</b> —— 给店家、给承运商、给信用卡，外加一份电话话术。
+      <span class="small">信是英文的（加拿大的客服和银行都收英文）。完全免费，不要邮箱，内容只留在这个浏览器标签页里。</span>
+    </span>
   </p>
+
+  <div class="preview">
+    <div class="phead">
+      <span data-en>What the carrier letter looks like</span>
+      <span data-zh>承运商那封长什么样</span>
+    </div>
+    <div class="pbody">
+      <span data-en>
+        The tracking record states the parcel was delivered and left in my mailbox. That is not what happened.<br><br>
+        <b>No proof of delivery was ever provided.</b> Your published policy states a delivery photo is emailed whenever a parcel is not handed over directly. I never received one.<br><br>
+        Please provide: 1. The delivery photo, if one exists. 2. The driver's GPS scan location. 3. The full proof-of-delivery record. 4. Your claim deadline, in writing…
+      </span>
+      <span data-zh>
+        追踪记录称包裹已投递并放进了我的信箱。事实并非如此。<br><br>
+        <b>从未提供任何投递证明。</b>贵司政策写明：包裹未直接交给收件人时，应通过邮件发送投递照片。我从未收到。<br><br>
+        请提供：1. 投递照片（如有）。2. 司机 GPS 扫描位置。3. 完整投递证明记录。4. 书面的索赔时限……
+      </span>
+    </div>
+  </div>
+
   <div class="cta-row">
-    <button class="btn ghost" id="demo">先看一个例子（三秒）</button>
-    <span class="cta-note">← 用真实案例填好并生成，看完再决定要不要填自己的</span>
+    <button class="btn" id="demo"><span data-en>See a filled-in example</span><span data-zh>先看一个填好的例子</span></button>
+    <span class="cta-note"><span data-en>Real case, real letter. 3 seconds.</span><span data-zh>真实案例，真的信。三秒。</span></span>
   </div>
 </header>
 
-<!-- ══ 第一步 ══ -->
 <section class="step">
-  <div class="step-head"><div class="num">1</div><h2>这单是什么</h2>
-    <span class="stepcount">第 1 步 / 共 2 步</span></div>
-  <p class="hint">照订单页填。手机上不方便切来切去的话，<b>先把订单号抄在纸上</b>再回来填。</p>
+  <div class="step-head">
+    <div class="num">1</div>
+    <h2><span data-en>What was the order</span><span data-zh>这单是什么</span></h2>
+    <span class="stepcount"><span data-en>Step 1 of 2</span><span data-zh>第 1 步 / 共 2 步</span></span>
+  </div>
+  <p class="hint">
+    <span data-en>Only the order number <b>or</b> tracking number, the delivery date, the drop location, the photo, and your name are required. Everything else can wait — unfilled fields get flagged before you send.</span>
+    <span data-zh>必需的只有：订单号<b>或</b>追踪号、送达日期、放哪儿、照片情况、你的名字。其余可以空着 —— 没填的会在发之前标出来。</span>
+  </p>
   <div class="grid two">
     <div>
-      <label>卖家 / 店名</label>
-      <input type="text" id="seller" placeholder="例：Korean shop">
+      <label><span data-en>Order number</span><span data-zh>订单号</span> <span class="req">*</span></label>
+      <input type="text" id="order" placeholder="#249541">
     </div>
     <div>
-      <label>订单号</label>
-      <input type="text" id="order" placeholder="例：#249541">
+      <label><span data-en>Tracking number</span><span data-zh>追踪号</span></label>
+      <input type="text" id="tracking" placeholder="SE261123UZLW">
     </div>
     <div>
-      <label>追踪号</label>
-      <input type="text" id="tracking" placeholder="例：SE261123UZLW">
+      <label><span data-en>Marked delivered on</span><span data-zh>被标成「已送达」的日期</span> <span class="req">*</span></label>
+      <input type="date" id="delivDate">
+      <div class="field-note"><span data-en>Usually the strongest fact in the whole complaint.</span><span data-zh>这通常是整件事里最硬的一个事实。</span></div>
     </div>
     <div>
-      <label>承运公司</label>
-      <input type="text" id="carrier" placeholder="例：Intelcom / Dragonfly">
+      <label><span data-en>Your name</span><span data-zh>你的名字</span> <span class="req">*</span></label>
+      <input type="text" id="name" placeholder="Regina Chong">
     </div>
     <div>
-      <label>下单日期</label>
+      <label><span data-en>Seller / store</span><span data-zh>卖家 / 店名</span></label>
+      <input type="text" id="seller" placeholder="Korean shop">
+    </div>
+    <div>
+      <label><span data-en>Courier company</span><span data-zh>承运公司</span></label>
+      <input type="text" id="carrier" placeholder="Intelcom / Dragonfly">
+    </div>
+    <div>
+      <label><span data-en>Order date</span><span data-zh>下单日期</span></label>
       <input type="date" id="orderDate">
     </div>
     <div>
-      <label>金额（含税，CAD）</label>
-      <input type="number" id="amount" step="0.01" placeholder="例：73.97">
+      <label><span data-en>Amount (CAD)</span><span data-zh>金额（加元）</span></label>
+      <input type="number" id="amount" step="0.01" placeholder="73.97">
     </div>
   </div>
   <div style="margin-top:14px">
-    <label>买了什么（每行一件）</label>
-    <textarea id="items" placeholder="1 x 眼霜 10ml&#10;1 x 面霜 50ml"></textarea>
+    <label><span data-en>What was in it (one item per line)</span><span data-zh>买了什么（每行一件）</span></label>
+    <textarea id="items" placeholder="1 x Dr.Melaxin Eyebag Cream 10ml"></textarea>
   </div>
 </section>
 
-<!-- ══ 第二步 ══ -->
 <section class="step">
-  <div class="step-head"><div class="num">2</div><h2>发生了什么</h2>
-    <span class="stepcount">第 2 步 / 共 2 步 · 最后一步</span></div>
-  <p class="hint">这几栏决定信里怎么写，选最接近的那个。选完点底部按钮就出结果。</p>
+  <div class="step-head">
+    <div class="num">2</div>
+    <h2><span data-en>What happened</span><span data-zh>发生了什么</span></h2>
+    <span class="stepcount"><span data-en>Step 2 of 2 · last one</span><span data-zh>第 2 步 / 共 2 步 · 最后一步</span></span>
+  </div>
+  <p class="hint">
+    <span data-en>These choices decide how the letters are written. Pick the closest one.</span>
+    <span data-zh>这几栏决定信里怎么写，选最接近的那个。</span>
+  </p>
 
-  <label>追踪页说包裹放在哪？</label>
+  <label><span data-en>Where does the tracking page say it was left?</span><span data-zh>追踪页说包裹放在哪？</span> <span class="req">*</span></label>
   <select id="claimLoc">
-    <option value="">— 请选择 —</option>
-    <option value="mailbox">放进了信箱 / 信件口</option>
-    <option value="door">放在门口 / 门廊</option>
-    <option value="neighbour">交给了邻居</option>
-    <option value="mailroom">放进了大堂 / 储物间</option>
-    <option value="locker">放进了快递柜 / 代收点</option>
-    <option value="safe">只说「安全位置」，没写具体</option>
+    <option value=""></option>
+    <option value="mailbox" data-en="Inside a mailbox / mail slot" data-zh="放进了信箱 / 信件口">Inside a mailbox / mail slot</option>
+    <option value="door" data-en="At the door / on the porch" data-zh="放在门口 / 门廊">At the door / on the porch</option>
+    <option value="neighbour" data-en="Handed to a neighbour" data-zh="交给了邻居">Handed to a neighbour</option>
+    <option value="mailroom" data-en="Lobby / mailroom / storage" data-zh="大堂 / 储物间 / 邮件室">Lobby / mailroom / storage</option>
+    <option value="locker" data-en="Parcel locker / pickup point" data-zh="快递柜 / 代收点">Parcel locker / pickup point</option>
+    <option value="safe" data-en="Just says &quot;delivered&quot; — no location at all" data-zh="只写「已送达」，完全没写放哪">Just says "delivered" — no location at all</option>
   </select>
+  <div class="field-note">
+    <span data-en>Look on the <b>courier's</b> tracking page, not the shop's order page.</span>
+    <span data-zh>在<b>承运商</b>的追踪页上看，不是店家的订单页。</span>
+  </div>
 
-  <div style="margin-top:16px">
-    <label>承运商有没有给你投递照片？</label>
+  <div style="margin-top:20px">
+    <label><span data-en>Did you get a delivery photo? What does it show?</span><span data-zh>有没有投递照片？照片拍的是啥？</span> <span class="req">*</span></label>
     <div class="choices">
       <label class="choice"><input type="radio" name="photo" value="none">
-        <span>没有照片<small>四封邮件都没有附件，或者根本没收到通知</small></span></label>
+        <span><span data-en>No photo at all</span><span data-zh>没有照片</span>
+          <small><span data-en>No attachment in the notification, or no notification arrived</span><span data-zh>通知里没有附件，或者根本没收到通知</span></small></span></label>
       <label class="choice"><input type="radio" name="photo" value="public">
-        <span>有照片，但拍的是公共区域<small>台面、走廊、大堂、信箱顶上 —— 谁走过都能拿</small></span></label>
+        <span><span data-en>A photo, but it's a shared public area</span><span data-zh>有照片，但拍的是公共区域</span>
+          <small><span data-en>A counter, corridor, lobby, on top of the mailboxes — anyone walking past could take it</span><span data-zh>台面、走廊、大堂、信箱顶上 —— 谁走过都能拿</span></small></span></label>
       <label class="choice"><input type="radio" name="photo" value="elsewhere">
-        <span>有照片，但不是我家的位置<small>别的楼、别人家门口、拍到别人的门牌</small></span></label>
+        <span><span data-en>A photo, but it isn't my address</span><span data-zh>有照片，但不是我家的位置</span>
+          <small><span data-en>Another building, someone else's door, a different unit number</span><span data-zh>别的楼、别人家门口、拍到别人的门牌</span></small></span></label>
       <label class="choice"><input type="radio" name="photo" value="floor">
-        <span>有照片，包裹放在地上 / 露天<small>门口地面、楼梯、草丛、垃圾桶旁</small></span></label>
+        <span><span data-en>A photo, parcel left on the ground or outside</span><span data-zh>有照片，包裹放在地上 / 露天</span>
+          <small><span data-en>Doorstep floor, stairs, grass, next to a bin</span><span data-zh>门口地面、楼梯、草丛、垃圾桶旁</span></small></span></label>
       <label class="choice"><input type="radio" name="photo" value="ok">
-        <span>照片看起来正常，但我确实没拿到<small>拍的是我门口，可东西不见了</small></span></label>
+        <span><span data-en>The photo looks right, but nothing was there</span><span data-zh>照片看起来正常，但我确实没拿到</span>
+          <small><span data-en>It shows my door, but the parcel was gone when I checked</span><span data-zh>拍的是我门口，可我去看的时候东西不见了</span></small></span></label>
+      <label class="choice"><input type="radio" name="photo" value="unclear">
+        <span><span data-en>A photo, but too small or too dark to tell</span><span data-zh>有照片，但太小或太暗看不清</span>
+          <small><span data-en>A thumbnail you can't open, or unreadable</span><span data-zh>缩略图点不开，或者糊得认不出</span></small></span></label>
     </div>
   </div>
 
-  <div style="margin-top:16px">
-    <label>你问过楼下 / 邻居 / 楼管了吗？</label>
-    <div class="choices">
-      <label class="choice"><input type="radio" name="checked" value="yes">
-        <span>问过了，没有代收、也没有交给人</span></label>
-      <label class="choice"><input type="radio" name="checked" value="no">
-        <span>还没问</span></label>
-    </div>
-  </div>
-
-  <div style="margin-top:16px">
-    <label>除了这一单，同一天有没有别的包裹？</label>
+  <div style="margin-top:20px">
+    <label><span data-en>Was anything else delivered that day?</span><span data-zh>同一天有没有别的包裹？</span></label>
     <div class="choices">
       <label class="choice"><input type="radio" name="other" value="yes">
-        <span>有，另一单收到了<small>★ 这条很有用：说明人来了、放下就走了</small></span></label>
+        <span><span data-en>Yes — another parcel from the same run arrived</span><span data-zh>有，同一批的另一单收到了</span>
+          <small><span data-en>Strong evidence: the driver came, dropped and left</span><span data-zh>这是强证据：人来了，放下就走了</span></small></span></label>
       <label class="choice"><input type="radio" name="other" value="no">
-        <span>没有，就这一单</span></label>
+        <span><span data-en>No, just this one</span><span data-zh>没有，就这一单</span></span></label>
     </div>
   </div>
 
-  <div style="margin-top:16px">
-    <label>你已经联系过谁了</label>
+  <div style="margin-top:20px">
+    <label><span data-en>Already contacted anyone? (optional)</span><span data-zh>已经联系过谁了吗？（可跳过）</span></label>
     <div class="grid two">
       <div>
-        <label style="font-weight:500;font-size:12.5px">客服对话日期（可留空）</label>
         <input type="date" id="contactDate">
+        <div class="field-note"><span data-en>Date you contacted them</span><span data-zh>联系他们的日期</span></div>
       </div>
       <div>
-        <label style="font-weight:500;font-size:12.5px">他们回了什么（可留空）</label>
-        <input type="text" id="contactReply" placeholder="例：发了一张投递照片">
+        <input type="text" id="contactReply" placeholder="sent a delivery photo">
+        <div class="field-note"><span data-en>What they replied</span><span data-zh>他们回了什么</span></div>
       </div>
     </div>
   </div>
 
-  <div style="margin-top:16px" class="grid two">
-    <div>
-      <label>你的名字</label>
-      <input type="text" id="name" placeholder="例：Regina Chong">
-    </div>
-    <div>
-      <label>联系邮箱</label>
-      <input type="text" id="email" placeholder="例：you@example.com">
+  <div style="margin-top:20px">
+    <label><span data-en>Checked your building? (optional)</span><span data-zh>问过楼下 / 楼管了吗？（可跳过）</span></label>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="checked" value="yes">
+        <span><span data-en>Yes — no parcel held, none handed to a neighbour</span><span data-zh>问过了，没有代收、也没有交给人</span></span></label>
+      <label class="choice"><input type="radio" name="checked" value="no">
+        <span><span data-en>Not yet</span><span data-zh>还没问</span>
+          <small><span data-en>The checklist after generating will tell you to do this</span><span data-zh>生成后的清单会提醒你做这件事</span></small></span></label>
     </div>
   </div>
 </section>
 
-<button class="btn wide" id="gen">生成三封信 →</button>
-<p class="after-gen">生成后随时可以回头改，改完再点一次就行。<b>内容不出这个浏览器。</b></p>
+<button class="btn wide" id="gen"><span data-en>Generate the letters →</span><span data-zh>生成「三封信」→</span></button>
+<p class="after-gen">
+  <span data-en>You can go back and change anything afterwards. <b>Nothing leaves this browser.</b></span>
+  <span data-zh>生成后随时能回头改。<b>内容不出这个浏览器。</b></span>
+</p>
 
-<!-- ══ 结果 ══ -->
 <section id="out">
-  <div class="tabbar">
-    <button class="tab on" data-t="seller">① 给店家（最快）</button>
-    <button class="tab" data-t="carrier">② 给承运商（要证据）</button>
-    <button class="tab" data-t="bank">③ 给信用卡（拒付）</button>
-    <button class="tab" data-t="phone">④ 电话话术</button>
+  <h2><span data-en>Your letters</span><span data-zh>你的信</span></h2>
+  <p class="outsub">
+    <span data-en>Edit anything before you send. Leftover placeholders are flagged below.</span>
+    <span data-zh>发之前随便改。还留着占位符的，下面会提示。</span>
+  </p>
+
+  <div class="missing" id="missing"></div>
+
+  <div class="cards" id="cards">
+    <button class="card on" data-t="seller">
+      <span class="ctitle"><span data-en>① To the seller</span><span data-zh>① 给店家</span></span>
+      <span class="ctag"><span data-en>Fastest reply — they hate refunds</span><span data-zh>最快有回音 —— 他们怕退款</span></span>
+    </button>
+    <button class="card" data-t="carrier">
+      <span class="ctitle"><span data-en>② To the carrier</span><span data-zh>② 给承运商</span></span>
+      <span class="ctag"><span data-en>Asks for the POD, GPS scan, written deadline</span><span data-zh>要投递证明、GPS 坐标、书面时限</span></span>
+    </button>
+    <button class="card" data-t="bank">
+      <span class="ctitle"><span data-en>③ Chargeback</span><span data-zh>③ 信用卡拒付</span></span>
+      <span class="ctag"><span data-en>For your card issuer, timeline included</span><span data-zh>给发卡行，时间线已排好</span></span>
+    </button>
+    <button class="card" data-t="phone">
+      <span class="ctitle"><span data-en>④ Phone script</span><span data-zh>④ 电话话术</span></span>
+      <span class="ctag"><span data-en>What to say, and what to say back</span><span data-zh>照着念，含对方推托时怎么回</span></span>
+    </button>
   </div>
 
   <div class="letterbox">
     <div class="subjectbar" id="subjbar">
       <div class="sbody">
-        <div class="slabel" id="slabel">邮件主题</div>
+        <div class="slabel"><span data-en>Subject line</span><span data-zh>邮件主题</span></div>
         <div class="stext" id="stext"></div>
       </div>
-      <button class="mini" id="copySubj">复制主题</button>
+      <button class="mini" id="copySubj"><span data-en>Copy</span><span data-zh>复制</span></button>
     </div>
 
     <div class="bodywrap">
       <div class="bodyhead">
-        <div class="slabel" id="blabel">邮件正文</div>
-        <button class="mini" id="copyBody">复制正文</button>
+        <div class="slabel" id="blabel"><span data-en>Letter body</span><span data-zh>信件正文</span></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="editednote" id="editednote"></span>
+          <button class="mini" id="copyBody"><span data-en>Copy</span><span data-zh>复制</span></button>
+        </div>
       </div>
       <textarea id="letter" spellcheck="false"></textarea>
     </div>
 
     <div class="copyrow">
-      <button class="btn" id="copyall">主题 + 正文 一起复制</button>
-      <span class="copied" id="copied">已复制</span>
+      <button class="btn" id="copyall"><span data-en>Copy subject + body</span><span data-zh>主题 + 正文一起复制</span></button>
+      <button class="btn ghost" id="reset"><span data-en>Reset my edits</span><span data-zh>还原我的修改</span></button>
+      <span class="copied" id="copied"><span data-en>Copied</span><span data-zh>已复制</span></span>
       <span class="wordcount" id="wc"></span>
     </div>
   </div>
 
   <div class="checklist" id="checklist"></div>
+
+  <!-- 快递公司评级 -->
+  <div class="ratebox" id="ratebox">
+    <div class="ratehead">
+      <h3><span data-en>How would you rate the courier?</span><span data-zh>这家快递，你会给几星？</span></h3>
+      <p class="ratesub">
+        <span data-en>Not sent anywhere. It stays in this browser — so next time you'll know what you're dealing with.</span>
+        <span data-zh>不会上传到任何地方，只存在这个浏览器里 —— 下次你就知道自己在跟谁打交道。</span>
+      </p>
+    </div>
+    <div class="ratedisplay">
+      <span class="ratecarrier" id="ratecarrier">—</span>
+      <div class="stars" id="stars" role="radiogroup" aria-label="courier rating">
+        <button class="star" data-v="1" aria-label="1">★</button>
+        <button class="star" data-v="2" aria-label="2">★</button>
+        <button class="star" data-v="3" aria-label="3">★</button>
+        <button class="star" data-v="4" aria-label="4">★</button>
+        <button class="star" data-v="5" aria-label="5">★</button>
+      </div>
+      <span class="ratelabel" id="ratelabel"></span>
+    </div>
+    <div class="ratehistory" id="ratehistory"></div>
+    <div class="rateshare" id="rateshare">
+      <p><span data-en>That's a low score. If this tool saved you an evening, pass it on — the next person is probably starting theirs right now.</span><span data-zh>分数不高。如果这工具帮你省了一个晚上，转给下一个人 —— 他大概正要开始他那一个晚上。</span></p>
+      <button class="mini" id="sharebtn"><span data-en>Copy the link</span><span data-zh>复制链接</span></button>
+    </div>
+  </div>
 </section>
 
 <footer>
-  <b>这个工具不联网。</b>填的内容只在你自己的浏览器里，刷新就没了，没有服务器、不上传、不记录。<br>
-  它不是法律意见。真正要走法律程序时，请咨询律师或消费者保护机构。
+  <b><span data-en>This tool never connects to the internet.</span><span data-zh>这个工具不联网。</span></b>
+  <span data-en>Everything you type stays in this browser tab. No server, no database, no analytics. Close the tab and it's gone.</span>
+  <span data-zh>你填的内容只留在这个浏览器标签页里。没有服务器、没有数据库、没有统计。关掉标签页就没了。</span>
+  <br><br>
+  <span data-en>Not legal advice. For a real escalation, contact your provincial consumer protection office or a lawyer.</span>
+  <span data-zh>这不是法律意见。真要进入法律程序，请咨询所在省的消费者保护机构或律师。</span>
 </footer>
 
 </div>
@@ -349,257 +509,236 @@
 <script>
 "use strict";
 
+const html = document.documentElement;
 const $ = s => document.querySelector(s);
 const val = id => ($("#"+id)?.value || "").trim();
 const radio = n => document.querySelector(`input[name="${n}"]:checked`)?.value || "";
+const LANG = () => html.getAttribute("data-lang") || "en";
+const T = (en, zh) => LANG() === "zh" ? zh : en;
 
-/* ── 日期格式化 ─────────────────────────── */
+/* ── 语言 ─────────────────────────────── */
+function detectLang(){
+  const saved = localStorage.getItem("pc_lang");
+  if(saved) return saved;
+  return (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+}
+let LETTERS = {};
+let EDITS = {};
+let currentTab = "seller";
+let renderedTab = null;   // 只有真正渲染过的标签才允许「保存编辑」，否则会把空串当编辑
+
+function applyLang(l){
+  html.setAttribute("data-lang", l);
+  html.setAttribute("lang", l === "zh" ? "zh-CN" : "en");
+  localStorage.setItem("pc_lang", l);
+  document.querySelectorAll("#claimLoc option").forEach(o=>{
+    const txt = o.getAttribute("data-" + l);
+    if(txt) o.textContent = txt;
+    else if(o.value === "") o.textContent = l === "zh" ? "— 请选择 —" : "— choose one —";
+  });
+  if(Object.keys(LETTERS).length){
+    $("#checklist").innerHTML = checklistHTML();
+    renderMissing();
+    showTab(currentTab);
+  }
+  if(typeof renderRating === "function") renderRating();
+}
+html.setAttribute("data-lang", detectLang());
+$("#langbtn").addEventListener("click", ()=>applyLang(LANG()==="zh" ? "en" : "zh"));
+/* renderRating 在下面定义，用 DOMContentLoaded 之后初始化 */
+
+/* ── 日期 / 金额 ──────────────────────── */
 function fmtDate(iso){
   if(!iso) return "";
   const d = new Date(iso + "T12:00:00");
   if(isNaN(d)) return iso;
   return d.toLocaleDateString("en-CA",{year:"numeric",month:"long",day:"numeric"});
 }
-const today = () => new Date().toLocaleDateString("en-CA",
-  {year:"numeric",month:"long",day:"numeric"});
+function money(){
+  const a = val("amount");
+  return a ? "$" + Number(a).toFixed(2) + " CAD" : "[AMOUNT]";
+}
 
-/* ── 位置描述 ──────────────────────────── */
 const LOC = {
-  mailbox:  "inside my mailbox or mail slot",
-  door:     "at my door / on the porch",
-  neighbour:"with a neighbour",
-  mailroom: "in the lobby or a storage area",
-  locker:   "in a parcel locker or pickup point",
-  safe:     "in an unspecified \"safe place\""
+  mailbox:"in my mailbox", door:"at my door", neighbour:"with a neighbour",
+  mailroom:"in the lobby or mailroom", locker:"in a parcel locker or pickup point",
+  safe:"at an unspecified location"
+};
+const LOC_RECORD = {
+  mailbox:"in my mailbox or mail slot", door:"at my door", neighbour:"handed to a neighbour",
+  mailroom:"in the lobby or mailroom", locker:"in a parcel locker or pickup point",
+  safe:"delivered, with no location recorded"
 };
 
 function photoPara(){
   const p = radio("photo");
-  if(p==="public") return {
-    head:"THE DELIVERY PHOTO SHOWS THE PARCEL LEFT IN A PUBLIC AREA",
-    body:`The photo supplied by the carrier shows the parcel placed in a shared,
-openly accessible area — not inside a mailbox, not at my door, and not
-handed to me. Anyone walking past could have taken it.`
-  };
-  if(p==="elsewhere") return {
-    head:"THE DELIVERY PHOTO DOES NOT SHOW MY ADDRESS",
-    body:`The photo supplied by the carrier does not match my building or my
-door. The parcel appears to have been left at a different location.`
-  };
-  if(p==="floor") return {
-    head:"THE DELIVERY PHOTO SHOWS THE PARCEL LEFT ON THE GROUND",
-    body:`The photo supplied by the carrier shows the parcel left on the ground
-in an open area, rather than handed over or placed somewhere secure.`
-  };
-  if(p==="ok") return {
-    head:"THE PHOTO SHOWS MY DOOR, BUT NOTHING WAS THERE",
-    body:`The carrier's photo appears to show my door, but no parcel was present
-when I checked. Either it was removed after the photo was taken, or the
-photo does not correspond to my unit.`
-  };
-  return {
-    head:"NO PROOF OF DELIVERY WAS EVER PROVIDED",
-    body:`The carrier states that a delivery photo is emailed whenever a parcel
-is not handed over directly. I never received one.`
-  };
+  if(p==="public") return {head:"The delivery photo shows a shared public area",
+    body:"The photo supplied by the carrier shows the parcel placed in a shared, openly accessible area — not inside a mailbox, not at my door, and not handed to me. Anyone walking past could have taken it."};
+  if(p==="elsewhere") return {head:"The delivery photo does not show my address",
+    body:"The photo supplied by the carrier does not match my building or my door. The parcel appears to have been left at a different location."};
+  if(p==="floor") return {head:"The delivery photo shows the parcel on the ground",
+    body:"The photo supplied by the carrier shows the parcel left on the ground in an open area, rather than handed over or placed somewhere secure."};
+  if(p==="ok") return {head:"The photo shows my door, but nothing was there",
+    body:"The carrier's photo appears to show my door, but no parcel was present when I checked. Either it was removed after the photo was taken, or the photo does not correspond to my unit."};
+  if(p==="unclear") return {head:"The delivery photo is unreadable",
+    body:"A delivery photo was provided, but it is too small or too dark to identify what it shows or where it was taken. It does not establish a delivery to my address."};
+  return {head:"No proof of delivery was ever provided",
+    body:"The carrier's published policy states that a delivery photo is emailed whenever a parcel is not handed over directly. I never received one."};
 }
 
-/* ── 信件生成 ──────────────────────────── */
+/* ── 生成 ─────────────────────────────── */
 function build(){
   const seller  = val("seller")   || "[SELLER]";
   const order   = val("order")    || "[ORDER NUMBER]";
-  const track   = val("tracking") || "[TRACKING NUMBER]";
+  const track   = val("tracking") || "";
   const carrier = val("carrier")  || "the carrier";
-  const amount  = val("amount")   ? "CAD$ " + Number(val("amount")).toFixed(2) : "[AMOUNT]";
   const name    = val("name")     || "[YOUR NAME]";
-  const email   = val("email")    || "[YOUR EMAIL]";
-  const items   = (val("items") || "[ITEMS]").split("\n").map(s=>"   "+s.trim()).filter(s=>s.trim()).join("\n");
+  const items   = (val("items") || "[ITEMS]").split("\n").map(s=>"   "+s.trim()).filter(s=>s.trim().length>3).join("\n");
   const oDate   = fmtDate(val("orderDate"));
+  const dDate   = fmtDate(val("delivDate"));
   const cDate   = fmtDate(val("contactDate"));
   const reply   = val("contactReply");
-  const loc     = LOC[val("claimLoc")] || "in an unspecified location";
+  const loc     = LOC[val("claimLoc")] || "at an unspecified location";
+  const locRec  = LOC_RECORD[val("claimLoc")] || "delivered";
   const ph      = photoPara();
   const other   = radio("other")==="yes";
   const checked = radio("checked")==="yes";
+  const trackLine = track ? ` (tracking ${track})` : "";
 
-  /* ── ① 给店家 ── */
-  const sellerSubject = `Order ${order} — marked delivered but never received`;
-
+  const sellerSubject = `Order ${order} — marked delivered, never received`;
   const sellerBody =
 `Hi ${seller},
 
-I placed Order ${order}${oDate ? " on " + oDate : ""}, shipped via ${carrier}${track ? " (tracking " + track + ")" : ""}.
+I placed Order ${order}${oDate ? " on " + oDate : ""}, shipped via ${carrier}${trackLine}.
 
 Items:
 ${items}
-Total: ${amount}
+Total: ${money()}
 
-The tracking shows it as delivered, but I never received it. The carrier's
-record states the parcel was left ${loc}.
+${dDate ? `The carrier marked it delivered on ${dDate}, but I never received it.` : "The carrier marked it delivered, but I never received it."} Their record states the parcel was left ${loc}.
 
-${ph.head}
 ${ph.body}
 
-${other ? `Another parcel from the same delivery run was received that day.
-Two separate "delivered" notifications were issued for the same route,
-which indicates more than one parcel was scanned — one arrived, this one
-did not.
+${other ? "A second parcel from the same delivery run reached me that day. This one did not.\n\n" : ""}${checked ? "I have checked my mailbox, the mailroom, the area around the building, and asked building staff. No parcel was held for me and none was handed to a neighbour.\n\n" : ""}Could you please arrange a refund or a replacement?
 
-` : ""}${checked ? `I have checked my mailbox, the mailroom, the area around the building,
-and asked building staff. No parcel was held for me and none was handed
-to a neighbour.
-
-` : ""}I am asking you, as the seller, for either a refund or a replacement.
-
-If replacement is preferred, please note that this shipment must be handed
-to me in person or left in a secure location — not left unattended in a
-shared area.
-
-${cDate ? `I contacted the carrier on ${cDate}${reply ? `. Their response: "${reply}"` : ""}. I can forward the full correspondence and the delivery photos on request.
-
-` : ""}Thank you for your help.
-
+${cDate ? `I contacted ${carrier} on ${cDate}${reply ? `; their response was: "${reply}"` : ""}. I can forward the full correspondence.\n\n` : ""}Thank you,
 ${name}
-Order ${order}
-${email}`;
+Order ${order}`;
 
-  /* ── ② 给承运商 ── */
-  const carrierSubject = (() => {
-    const p = radio("photo");
-    if(p==="none") return `${track || order} — no proof of delivery provided`;
-    if(p==="ok")   return `${track || order} — parcel taken after delivery photo`;
-    return `${track || order} — delivery record does not match the photo`;
+  const carrierSubject = (()=>{
+    const p = radio("photo"), tag = track || order;
+    if(p==="none") return `${tag} — no proof of delivery provided`;
+    if(p==="ok") return `${tag} — parcel taken after delivery photo`;
+    if(p==="unclear") return `${tag} — delivery photo unreadable`;
+    return `${tag} — delivery record does not match the photo`;
   })();
-
   const carrierBody =
 `Hello,
 
-I am the recipient of ${track ? "tracking " + track : "the shipment for " + order},
-shipped by ${seller} and carried by ${carrier}.
+I am the recipient of ${track ? "tracking " + track : "the shipment for order " + order}, shipped by ${seller} and carried by ${carrier}.
 
-The tracking record states the parcel was delivered and left ${loc}.
-That is not what happened.
+${dDate ? `On ${dDate} the tracking record was updated to delivered.` : "The tracking record was updated to delivered."} It states the parcel was ${locRec}. That is not what happened.
 
-${ph.head}
+${ph.head}.
 ${ph.body}
 
-${other ? `Two duplicate "delivered" notifications were issued for this route within
-the same minute, consistent with two parcels being scanned. One parcel was
-received that day. This one was not.
-
-` : ""}${checked ? `I have checked my mailbox, the mailroom, the area around the building, and
-asked building staff. Nothing has been found.
-
-` : ""}Please provide:
+${other ? "A second parcel from the same delivery run reached me that day. This one did not.\n\n" : ""}${checked ? "I have checked my mailbox, the mailroom, the area around the building, and asked building staff. Nothing has been found.\n\n" : ""}Please provide:
 1. The delivery photo, if one exists.
 2. The driver's GPS scan location for this delivery.
 3. The full proof-of-delivery record.
 4. Confirmation of the delivery address on file.
 5. Your claim deadline, in writing, so I can confirm I am filing within it.
 
-${radio("photo")!=="ok" ? `Please also confirm whether your delivery standard permits parcels to be left
-unattended in a shared, publicly accessible area when they are not handed
-to the recipient — and how the recorded location is verified against the
-delivery photo.
-
-` : ""}I am retaining this correspondence for my card issuer in case this cannot
-be resolved.
+${radio("photo")!=="ok" ? "Please also confirm whether your delivery standard permits parcels to be left unattended in a shared, publicly accessible area — and how the recorded location is verified against the delivery photo.\n\n" : ""}I am retaining this correspondence for my card issuer in case this cannot be resolved.
 
 Thank you,
 ${name}
-${track ? "Tracking: " + track + " / " : ""}Order ${order}
-${email}`;
+${track ? "Tracking " + track + " · " : ""}Order ${order}`;
 
-  /* ── ③ 信用卡 ── */
-  const bankSubject = `Chargeback request — goods not received (Order ${order}, ${amount})`;
+  const bankSubject = `Chargeback request — goods not received (Order ${order})`;
+  const done = [];
+  if(cDate) done.push(`  · Contacted ${carrier} on ${cDate}${reply ? ` (${reply})` : ""}.`);
+  else done.push(`  · I am contacting ${carrier} about the missing delivery.`);
+  done.push(`  · Contacted ${seller} to request a refund or a replacement.`);
 
   const bankBody =
 `To whom it may concern,
 
-I am disputing the charge of ${amount} on my card for Order ${order} from
-${seller}. The goods were not received.
+I am disputing a charge of ${money()} for Order ${order} from ${seller}. The goods were not received.
 
 Summary
-  Seller:        ${seller}
-  Order:         ${order}${oDate ? "\n  Order date:    " + oDate : ""}${track ? "\n  Tracking:      " + track : ""}
-  Carrier:       ${carrier}
-  Amount:        ${amount}
+  Seller:            ${seller}
+  Order:             ${order}${oDate ? "\n  Order date:        " + oDate : ""}${dDate ? "\n  Marked delivered:  " + dDate : ""}${track ? "\n  Tracking:          " + track : ""}
+  Carrier:           ${carrier}
+  Amount:            ${money()}
 
 What happened
 
 The carrier marked the shipment as delivered. However:
 
-  · The delivery record states the parcel was left ${loc}.
-  · ${ph.body.replace(/\n/g, "\n    ").trim()}
-${other ? `  · Another parcel on the same delivery run was received; this one was not.
-    Two duplicate "delivered" notifications were issued for the same route.
-` : ""}${checked ? `  · I checked my mailbox, the mailroom, the building, and asked building
-    staff. No parcel was received and none was held for me.
-` : ""}
-What I have already done
+  · The record states the parcel was ${locRec}.
+  · ${ph.body}
+${other ? "  · A second parcel from the same delivery run was received; this one was not.\n" : ""}${checked ? "  · I checked my mailbox, the mailroom, the building, and asked building staff.\n    Nothing was received and nothing was held for me.\n" : ""}
+What I have done
 
-${cDate ? `  · Contacted the carrier on ${cDate}${reply ? " (" + reply + ")" : ""}.
-` : `  · Contacted the carrier regarding the missing delivery.
-`}  · Contacted the seller to request a refund or replacement.
+${done.join("\n")}
 
-This charge meets the conditions for a chargeback on the basis of goods
-not received. I am prepared to provide:
+This dispute is on the basis of goods not received. I can provide:
 
   · The order confirmation and the charge record
   · All correspondence with the seller and the carrier
-  · The delivery photo (or confirmation that none was provided)
+  · The delivery photo, or confirmation that none was provided
 
-Please advise on the next step and any documents you require from me.
+Please advise on the next step and any documents you require.
 
 Thank you,
-${name}
-${email}`;
+${name}`;
 
-  /* ── ④ 电话 ── */
   const phone =
-`【打给承运商 / 店家，照着念】
+`PHONE SCRIPT — read it out
 
-【第一句 —— 先说身份和单号】
-Hi, my name is ${name}. I'm calling about
-${track ? "tracking number " + track : "order " + order}.
+[1. Who you are, and the number]
+Hi, my name is ${name}. I'm calling about ${track ? "tracking number " + track : "order " + order}.
 
-【第二句 —— 一句话说清问题】
-It's marked as delivered, but I never received it.
+[2. The problem, in one sentence]
+${dDate ? `It was marked delivered on ${dDate}, but I never received it.` : "It's marked as delivered, but I never received it."}
 
-【第三句 —— 把矛盾点摆出来（最有分量）】
+[3. The contradiction — the strongest part]
 ${radio("photo")==="none"
-  ? "No delivery photo was ever provided, even though your policy says one is\nemailed when a parcel isn't handed over directly."
-  : "Your own delivery photo shows the parcel left in a shared public area —\nnot in a mailbox, not at my door, and not handed to me."}
+  ? "No delivery photo was ever provided, even though your published policy says one is\nemailed when a parcel isn't handed over directly."
+  : radio("photo")==="ok"
+  ? "Your photo shows my door, but nothing was there when I checked."
+  : "Your own delivery photo shows the parcel left in a shared public area — not in a\nmailbox, not at my door, and not handed to me."}
 
-【第四句 —— 你已做过的（堵住「你自己找找」）】
+[4. What you've already done — stops "have you looked again?"]
 ${checked
-  ? "I've already checked my mailbox, the mailroom, the area around the building,\nand asked building staff. Nothing."
+  ? "I've already checked my mailbox, the mailroom, the area around the building, and\nasked building staff. Nothing."
   : "I've checked my mailbox and the area around the building. Nothing."}
 
-【第五句 —— 你要什么（一次说完）】
-Can you please send me the delivery photo, the driver's GPS scan location,
-and the proof-of-delivery record — and open a claim?
+[5. What you want — all at once]
+Can you please send me the delivery photo, the driver's GPS scan location, and the
+proof-of-delivery record — and open a claim?
 
 ${radio("photo")==="none"
-  ? "And can you confirm whether your standard allows leaving a parcel without\nsending the recipient a photo?"
-  : "And can you confirm whether your standard allows leaving a parcel\nunattended in a shared area like that?"}
+  ? "And can you confirm whether your standard allows leaving a parcel without sending\nthe recipient a photo?"
+  : "And can you confirm whether your standard allows leaving parcels unattended in a\nshared area like that?"}
 
-【如果要时限】
-Please tell me your claim deadline in writing, so I can confirm I'm filing
-within it.
+[6. Deadline]
+Please tell me your claim deadline in writing, so I can confirm I'm filing within it.
 
-【如果对方推给卖家】
-I bought from ${seller}, not from you directly. But you carried the parcel.
-I'd like you to open the claim — I'll handle the seller separately.
+[If they push you to the seller]
+I bought from ${seller}, not from you. But you carried the parcel. I'd like you to open
+the claim — I'll deal with the seller separately.
 
-【如果对方说「系统显示已送达」】
-Yes, it says delivered. But the location in that record doesn't match your
-own photo. Which part of that do you consider a completed delivery?
+[If they say "our system shows delivered"]
+Yes, it shows delivered. But the location in that record doesn't match your own photo.
+Which part of that do you consider a completed delivery?
 
-【挂之前一定要拿到】
-□ 案件编号（case / ticket number）
-□ 接线人名字
-□ 索赔时限`;
+[Before you hang up — get all three]
+□ Case / ticket number
+□ The name of the person you spoke to
+□ The claim deadline`;
+
   return {
     seller:  {subject: sellerSubject,  body: sellerBody,  mono:false},
     carrier: {subject: carrierSubject, body: carrierBody, mono:false},
@@ -608,145 +747,261 @@ own photo. Which part of that do you consider a completed delivery?
   };
 }
 
-/* ── 检查清单 ──────────────────────────── */
-function checklistHTML(){
-  const p = radio("photo");
-  const rows = [
-    `<b>第一封发店家</b>（Korean shop 这类）—— 他们最怕退款和差评，回得最快`,
-    `同时发<b>第二封给承运商</b> —— 这封是留证据的，别省`,
-    `两封都<b>回复原来的邮件线程</b>，不要新开主题`,
-    `有投递照片的话，<b>把照片存下来附上去</b> —— 照片比文字有力`,
-    `WhatsApp / 短信也发一条短的 —— 客服在手机上看，超过三行没人读`,
-    `问楼管要一句<b>书面的「没有代收」</b> —— 这个补上你证据链的缺口`,
-    `承运商要「投递照片 + GPS 扫描点 + 记录」—— GPS 不在你家楼下就赢了`,
-    `<b>要一份书面索赔时限</b> —— 免得拖过期限变成你自己没报`,
-    `一周没结果就走<b>第三封 → 信用卡拒付</b>（一般 120 天内）`
-  ];
-  if(p==="ok") rows.unshift(`<b>照片拍的是你门口</b> —— 重点变成「拍照之后被拿走了」，要问邻居和楼管有没有看到`);
-
-  return `<h3>接下来这几件事，一件都别漏</h3><ul>${rows.map(r=>`<li>${r}</li>`).join("")}</ul>`;
+/* ── 占位符 ───────────────────────────── */
+function findPlaceholders(text){
+  const found = new Set();
+  (text.match(/\[[A-Z][A-Z \/]{2,}\]/g) || []).forEach(m => found.add(m));
+  return [...found];
+}
+function renderMissing(){
+  const box = $("#missing");
+  if(!box) return;
+  const L = LETTERS[currentTab];
+  if(!L){ box.classList.remove("show"); box.innerHTML=""; return; }
+  const letterBody = $("#letter").value || "";
+  const list = findPlaceholders(letterBody);
+  if(!list.length){ box.classList.remove("show"); box.innerHTML=""; return; }
+  box.classList.add("show");
+  box.innerHTML = T(
+    `<b>${list.length} placeholder${list.length>1?"s":""} still in this letter:</b> ${list.map(x=>`<code>${x}</code>`).join(", ")}<br>Fill them in above, or delete that sentence before sending.`,
+    `<b>这封信里还有 ${list.length} 个占位符：</b>${list.map(x=>`<code>${x}</code>`).join("、")}<br>回上面把它们填上，或者把那一句删掉再发。`
+  );
 }
 
-/* ── 交互 ──────────────────────────────── */
-let LETTERS = {};
-let currentTab = "seller";
+/* ── 清单 ─────────────────────────────── */
+function checklistHTML(){
+  const who = val("seller") || T("the seller", "卖家");
+  const notChecked = radio("checked")==="no";
+  const rows = [];
+  rows.push(`<li class="today"><b>${T("Send letter ① to " + who, "先把第 ① 封发给 " + who)}</b> — ${T("they reply fastest and they hate refunds. Reply in the same thread.", "他们回得最快，也最怕退款。在原来的邮件线程里回复。")}</li>`);
+  rows.push(`<li class="today"><b>${T("Also send letter ② to the carrier", "同时把第 ② 封发给承运商")}</b> — ${T("this is the record that matters later.", "这封是后面要用的记录。")}</li>`);
+  if(notChecked) rows.push(`<li class="today"><b>${T("Ask your building manager", "问楼管")}</b> — ${T("get a written \u201Cno parcel was held for me\u201D. It fills the gap in your evidence.", "要一句书面的「没有代收」。这句补上你证据链里的缺口。")}</li>`);
+  rows.push(`<li>${T("If you have a delivery photo, <b>save it and attach it</b> — a photo beats any paragraph.", "有投递照片的话，<b>存下来附上去</b> —— 照片比任何段落都有力。")}</li>`);
+  rows.push(`<li>${T("Send a short WhatsApp or text too — support reads phones, not inboxes. Three lines, max.", "也用 WhatsApp 或短信发一条短的 —— 客服看手机，不看邮箱。三行以内。")}</li>`);
+  rows.push(`<li>${T("Ask the carrier for the <b>driver's GPS scan location</b> — if it isn't at your building, that settles it.", "向承运商要<b>司机的 GPS 扫描位置</b> —— 不在你这栋楼，事情就定了。")}</li>`);
+  rows.push(`<li>${T("Get the <b>claim deadline in writing</b> — otherwise a delay becomes \u201Cyou filed too late\u201D.", "要一份<b>书面的索赔时限</b> —— 不然拖过去就变成「你自己没报」。")}</li>`);
+  rows.push(`<li>${T("No answer in a week → <b>send letter ③</b> to your card issuer (usually 120 days to file).", "一周没回音 → <b>把第 ③ 封发出去</b>，给发卡行（一般 120 天内）。")}</li>`);
+  return `<h3>${T("What to do next","接下来做什么")}</h3>
+          <p class="csub">${T("The ★ ones are today. The rest can wait until tomorrow.","打 ★ 的今天做，其余明天做也不算晚。")}</p>
+          <ul>${rows.join("")}</ul>`;
+}
 
+/* ── 交互 ─────────────────────────────── */
 function copyText(txt, btn){
   return navigator.clipboard.writeText(txt).catch(()=>{
     const ta = document.createElement("textarea");
     ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0";
-    document.body.appendChild(ta); ta.select();
-    document.execCommand("copy"); ta.remove();
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
   }).then(()=>{
     $("#copied").classList.add("show");
     setTimeout(()=>$("#copied").classList.remove("show"), 1800);
     if(btn){ btn.classList.add("done"); setTimeout(()=>btn.classList.remove("done"), 1200); }
   });
 }
-
-function showTab(t){
-  currentTab = t;
-  const L = LETTERS[t] || {subject:"", body:"", mono:false};
-
-  // 主题栏：电话话术没有主题，就隐藏
-  if(L.subject){
-    $("#subjbar").style.display = "flex";
-    $("#slabel").textContent = "邮件主题";
-    $("#stext").textContent = L.subject;
-  }else{
-    $("#subjbar").style.display = "none";
-  }
-
+function autosize(){
   const el = $("#letter");
-  el.value = L.body || "";
-  el.classList.toggle("mono", !!L.mono);
-
-  // 高度完全自适应：不留内部滚动条
   el.style.height = "auto";
   el.style.height = Math.max(el.scrollHeight + 10, 240) + "px";
+}
+function showTab(t){
+  // 只保存「渲染过的那个标签」的编辑，避免 generate() 后把空 textarea 当成编辑存下来
+  if(renderedTab && LETTERS[renderedTab]){
+    const cur = $("#letter").value;
+    if(cur !== LETTERS[renderedTab].body) EDITS[renderedTab] = cur;
+    else delete EDITS[renderedTab];
+  }
+  currentTab = t;
+  renderedTab = t;
+  const L = LETTERS[t] || {subject:"", body:"", mono:false};
+  const shown = (t in EDITS) ? EDITS[t] : L.body;
 
-  // 正文标签：电话话术改个名，字数实时显示
-  $("#blabel").textContent = t==="phone" ? "电话话术（照着念）" : "邮件正文";
-  const chars = (L.body || "").length;
-  $("#wc").textContent = chars ? `${chars} 字符 · 约 ${Math.ceil(chars/5)} 词` : "";
+  $("#subjbar").style.display = L.subject ? "flex" : "none";
+  if(L.subject) $("#stext").textContent = L.subject;
 
-  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
+  const el = $("#letter");
+  el.value = shown || "";
+  el.classList.toggle("mono", !!L.mono);
+  autosize();
+
+  $("#blabel").textContent = t==="phone" ? T("Phone script (read it out)","电话话术（照着念）") : T("Letter body","信件正文");
+  const chars = (shown||"").length;
+  $("#wc").textContent = chars ? `${chars} ${T("characters","字符")}` : "";
+  $("#editednote").textContent = (t in EDITS) ? T("edited","已修改") : "";
+
+  renderMissing();
+  document.querySelectorAll(".card").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
   $("#copied").classList.remove("show");
 }
 
-/* 「先看一个例子」：填入真实案例并直接生成，让用户在填表前先看到产出 */
+function generate(){
+  const need = [];
+  if(!val("order") && !val("tracking")) need.push({id:"order", msg:T("Order number or tracking number — at least one.","订单号或追踪号，至少填一个。")});
+  if(!val("delivDate")) need.push({id:"delivDate", msg:T("The date it was marked delivered — it's the strongest fact you have.","被标成「已送达」的日期 —— 这是你手上最硬的事实。")});
+  if(!val("name")) need.push({id:"name", msg:T("Your name — it signs all four documents.","你的名字 —— 四份东西都要署名。")});
+  if(!val("claimLoc")) need.push({id:"claimLoc", msg:T("Where the tracking page says it was left.","追踪页说包裹放在哪。")});
+  if(!radio("photo")) need.push({id:"claimLoc", msg:T("Did you get a delivery photo? Pick one.","有没有投递照片？选一个。")});
+
+  if(need.length){
+    const el = $("#"+need[0].id);
+    el.classList.add("bad");
+    el.scrollIntoView({behavior:"smooth", block:"center"});
+    setTimeout(()=>el.classList.remove("bad"), 2800);
+    alert(need[0].msg);
+    return;
+  }
+
+  LETTERS = build();
+  EDITS = {};
+  currentTab = "seller";
+  renderedTab = null;
+  $("#letter").value = "";     // 清掉上一封的残留，免得被误判为编辑
+  const d = document.getElementById("demobanner");
+  if(d) d.remove();
+  $("#checklist").innerHTML = checklistHTML();
+  $("#out").style.display = "block";
+  showTab("seller");
+  $("#out").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+/* demo */
 $("#demo").addEventListener("click", ()=>{
-  const set = (id,v) => { const el = $("#"+id); if(el) el.value = v; };
-  set("seller", "Korean shop");
-  set("order", "#249541");
-  set("tracking", "SE261123UZLW");
-  set("carrier", "Intelcom / Dragonfly");
-  set("orderDate", "2026-11-30");
-  set("amount", "73.97");
-  set("items", "1 x Dr.Melaxin EYEPHALT Eyebag Cream 10ml\n1 x Celimax Vita-A Retinal Shot 50ml\n1 x Celimax NONI Energy Ampoule 10ml");
-  set("claimLoc", "mailbox");
-  set("contactDate", "");
-  set("contactReply", "");
-  set("name", "你的名字");
-  set("email", "you@example.com");
-
-  const pick = (n,v)=>{ const el = document.querySelector(`input[name="${n}"][value="${v}"]`); if(el) el.checked = true; };
-  pick("photo","public"); pick("checked","yes"); pick("other","yes");
-
-  LETTERS = build();
-  $("#checklist").innerHTML = checklistHTML();
-  $("#out").style.display = "block";
-  showTab("seller");
-  $("#out").scrollIntoView({behavior:"smooth", block:"start"});
+  const set=(id,v)=>{const el=$("#"+id); if(el) el.value=v;};
+  set("order","#249541"); set("tracking","SE261123UZLW");
+  set("seller","Korean shop"); set("carrier","Intelcom / Dragonfly");
+  set("orderDate","2026-11-21"); set("delivDate","2026-11-30");
+  set("amount","73.97");
+  set("items","1 x Dr.Melaxin Eyebag Cream 10ml\n1 x Celimax Vita-A Retinal Shot 50ml\n1 x Celimax NONI Energy Ampoule 10ml");
+  set("claimLoc","mailbox"); set("contactDate","2026-12-03");
+  set("contactReply","sent a proof-of-delivery photo"); set("name","Jordan Lee");
+  const pick=(n,v)=>{const el=document.querySelector(`input[name="${n}"][value="${v}"]`); if(el) el.checked=true;};
+  pick("photo","public"); pick("other","yes"); pick("checked","yes");
+  generate();
+  setTimeout(()=>{
+    if(document.getElementById("demobanner")) return;
+    const box = document.createElement("div");
+    box.id = "demobanner";
+    box.className = "missing show";
+    box.style.cssText = "background:#eef3ff;border-color:#c9d9ff;color:#1a3a8f;";
+    box.innerHTML = T(
+      `<b>This is a filled-in example.</b> Those order details belong to a real case, not to you.
+       <br><button class="mini" id="clearDemo" style="margin-top:9px;border-color:#c9d9ff;color:#1a3a8f">Clear it and start mine</button>`,
+      `<b>这是填好的例子。</b>里面的订单信息属于一个真实案例，不是你的。
+       <br><button class="mini" id="clearDemo" style="margin-top:9px;border-color:#c9d9ff;color:#1a3a8f">清空，填我自己的</button>`
+    );
+    $("#out").insertBefore(box, document.getElementById("cards"));
+    document.getElementById("clearDemo").addEventListener("click", ()=>{
+      ["order","tracking","seller","carrier","orderDate","delivDate","amount","items","claimLoc","contactDate","contactReply","name"]
+        .forEach(id=>{const el=$("#"+id); if(el) el.value="";});
+      document.querySelectorAll('input[name="photo"],input[name="other"],input[name="checked"]').forEach(r=>r.checked=false);
+      LETTERS={}; EDITS={}; $("#out").style.display="none"; box.remove();
+      window.scrollTo({top:0,behavior:"smooth"});
+      setTimeout(()=>$("#order").focus(), 400);
+    });
+  }, 350);
 });
 
-$("#gen").addEventListener("click", ()=>{
-  if(!val("order") && !val("tracking")){
-    alert("至少填一个：订单号 或 追踪号。不然信里没法指认是哪一单。");
-    return;
+$("#gen").addEventListener("click", generate);
+document.querySelectorAll(".card").forEach(b=>b.addEventListener("click", ()=>showTab(b.dataset.t)));
+$("#copyBody").addEventListener("click", e => copyText($("#letter").value, e.currentTarget));
+$("#copySubj").addEventListener("click", e => copyText((LETTERS[currentTab]||{}).subject||"", e.currentTarget));
+$("#copyall").addEventListener("click", ()=>{
+  const L = LETTERS[currentTab]||{};
+  copyText(L.subject ? "Subject: " + L.subject + "\n\n" + $("#letter").value : $("#letter").value, null);
+});
+$("#reset").addEventListener("click", ()=>{
+  delete EDITS[currentTab];
+  $("#letter").value = (LETTERS[currentTab]||{body:""}).body;
+  autosize(); $("#editednote").textContent=""; renderMissing();
+});
+$("#letter").addEventListener("input", ()=>{
+  autosize();
+  if(currentTab && LETTERS[currentTab]){
+    if($("#letter").value !== LETTERS[currentTab].body){
+      EDITS[currentTab] = $("#letter").value;
+      $("#editednote").textContent = T("edited","已修改");
+    }else{
+      delete EDITS[currentTab]; $("#editednote").textContent="";
+    }
   }
-  if(!radio("photo")){
-    alert("第二步里选一下「有没有投递照片」—— 这是信里最关键的证据。");
-    return;
+  renderMissing();
+});
+/* ── 快递公司评级（纯本地，不上传）────────── */
+const RATE_KEY = "pc_ratings";
+
+function loadRatings(){
+  try{ return JSON.parse(localStorage.getItem(RATE_KEY) || "{}"); }catch(e){ return {}; }
+}
+function saveRatings(obj){
+  try{ localStorage.setItem(RATE_KEY, JSON.stringify(obj)); }catch(e){}
+}
+function paintStars(v, preview){
+  document.querySelectorAll(".star").forEach(s=>{
+    const n = Number(s.dataset.v);
+    s.classList.toggle("preview", preview && n <= v);
+    if(!preview) s.classList.toggle("on", n <= v);
+  });
+}
+function renderRating(){
+  const carrier = val("carrier") || T("this courier","这家快递");
+  $("#ratecarrier").textContent = carrier;
+
+  const all = loadRatings();
+  const mine = all[carrier];
+  paintStars(mine || 0, false);
+  $("#ratelabel").textContent = mine
+    ? T(`${mine}/5 — your rating`, `${mine}/5 —— 你给的`)
+    : "";
+
+  // 历史记录（本地）
+  const keys = Object.keys(all);
+  if(keys.length){
+    const rows = keys
+      .sort((a,b)=> all[a] - all[b])
+      .map(k => `<div class="rrow"><span>${k}</span><b>${"★".repeat(all[k])}${"☆".repeat(5-all[k])}</b></div>`)
+      .join("");
+    const avg = (keys.reduce((s,k)=>s+all[k],0)/keys.length).toFixed(1);
+    $("#ratehistory").innerHTML =
+      T(`<b>Couriers you've rated:</b> ${keys.length} · average ${avg}/5`, `<b>你评过的快递：</b>${keys.length} 家 · 平均 ${avg}/5`)
+      + rows;
+  }else{
+    $("#ratehistory").innerHTML = T(
+      "You haven't rated anyone yet. It's stored on this device only.",
+      "还没评过。评分只存在这台设备上。"
+    );
   }
-  LETTERS = build();
-  $("#checklist").innerHTML = checklistHTML();
-  $("#out").style.display = "block";
-  showTab("seller");
-  $("#out").scrollIntoView({behavior:"smooth", block:"start"});
+
+  // 低分时给一个「告诉下一个人」的出口
+  const share = $("#rateshare");
+  if(share){ share.classList.toggle("show", !!mine && mine <= 2); }
+}
+
+$("#sharebtn")?.addEventListener("click", e=>{
+  copyText(location.href.split("?")[0], e.currentTarget);
 });
 
-document.querySelectorAll(".tab").forEach(b=>{
-  b.addEventListener("click", ()=>showTab(b.dataset.t));
+document.querySelectorAll(".star").forEach(s=>{
+  s.addEventListener("mouseenter", ()=>paintStars(Number(s.dataset.v), true));
+  s.addEventListener("mouseleave", ()=>paintStars(loadRatings()[val("carrier") || T("this courier","这家快递")] || 0, false));
+  s.addEventListener("click", ()=>{
+    const carrier = val("carrier") || T("this courier","这家快递");
+    const all = loadRatings();
+    all[carrier] = Number(s.dataset.v);
+    saveRatings(all);
+    renderRating();
+  });
 });
 
-$("#copyBody").addEventListener("click", e => {
-  copyText($("#letter").value, e.currentTarget);
-});
+/* 生成后刷新评级区的快递公司名 */
+const _origShowTab = showTab;
+showTab = function(t){
+  _origShowTab(t);
+  renderRating();
+};
 
-$("#copySubj").addEventListener("click", e => {
-  const L = LETTERS[currentTab] || {};
-  copyText(L.subject || "", e.currentTarget);
-});
+window.addEventListener("beforeprint", ()=>{ $("#letter").style.height="auto"; });
 
-$("#copyall").addEventListener("click", () => {
-  const L = LETTERS[currentTab] || {};
-  const txt = L.subject
-    ? "Subject: " + L.subject + "\n\n" + L.body
-    : L.body;
-  copyText(txt, null);
-});
-
-/* 粘贴后重新量高度，防止被截断 */
-$("#letter").addEventListener("input", e => {
-  e.target.style.height = "auto";
-  e.target.style.height = Math.max(e.target.scrollHeight + 10, 240) + "px";
-});
-
-/* 打印时干净一些 */
-window.addEventListener("beforeprint", ()=>{
-  $("#letter").style.height = "auto";
-});
+/* 初次加载渲染评级区 */
+renderRating();
 </script>
 </body>
 </html>
