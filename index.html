@@ -27,6 +27,10 @@
   h1 em{font-style:normal;color:var(--accent)}
   .lede{margin:0;color:var(--ink2);font-size:17px;max-width:52ch}
   .lede b{color:var(--ink)}
+  .lede .small{display:block;margin-top:10px;font-size:14px;color:var(--ink3);line-height:1.65}
+  .cta-row{display:flex;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+  .cta-row .btn{padding:12px 22px;font-size:14.5px}
+  .cta-note{font-size:12.5px;color:var(--ink3);line-height:1.5;max-width:26ch}
 
   /* ── 步骤 ─────────────────────────── */
   .step{margin:44px 0 0}
@@ -38,6 +42,8 @@
     position:relative;top:-1px;
   }
   .step-head h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+  .stepcount{margin-left:auto;font-size:12px;font-weight:600;color:var(--ink3);
+             background:#f1f3f6;padding:4px 10px;border-radius:999px;white-space:nowrap}
   .hint{margin:0 0 18px 38px;color:var(--ink3);font-size:14px}
 
   /* ── 表单 ─────────────────────────── */
@@ -79,6 +85,8 @@
   .btn:active{transform:scale(.985)}
   .btn.wide{width:100%;margin-top:30px}
   .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .after-gen{margin:12px 0 0;text-align:center;font-size:12.5px;color:var(--ink3);line-height:1.6}
+  .after-gen b{color:var(--ink2)}
 
   /* ── 结果 ─────────────────────────── */
   #out{display:none;margin-top:52px;padding-top:36px;border-top:2px solid var(--ink)}
@@ -165,16 +173,22 @@
 <header>
   <h1>包裹显示<b>已送达</b>，<br>但你没拿到？</h1>
   <p class="lede">
-    把该说的话一次说完。<b>填三分钟，出三封信</b> ——
-    给店家、给承运商、给信用卡。<br>
-    不用注册，不用装 app，所有内容只留在这个浏览器里。
+    两步填完，直接拿到<b>三封能发出去的英文信</b> ——
+    给店家、给承运商、给信用卡，外加一份电话话术。<br>
+    <span class="small">界面上是中文说明，信是英文（加拿大这边的客服、银行都收英文）。
+    不用注册，不用装 app，不联网。</span>
   </p>
+  <div class="cta-row">
+    <button class="btn ghost" id="demo">先看一个例子（三秒）</button>
+    <span class="cta-note">← 用真实案例填好并生成，看完再决定要不要填自己的</span>
+  </div>
 </header>
 
 <!-- ══ 第一步 ══ -->
 <section class="step">
-  <div class="step-head"><div class="num">1</div><h2>这单是什么</h2></div>
-  <p class="hint">照订单页填，金额和单号后面三封信都要用。</p>
+  <div class="step-head"><div class="num">1</div><h2>这单是什么</h2>
+    <span class="stepcount">第 1 步 / 共 2 步</span></div>
+  <p class="hint">照订单页填。手机上不方便切来切去的话，<b>先把订单号抄在纸上</b>再回来填。</p>
   <div class="grid two">
     <div>
       <label>卖家 / 店名</label>
@@ -209,8 +223,9 @@
 
 <!-- ══ 第二步 ══ -->
 <section class="step">
-  <div class="step-head"><div class="num">2</div><h2>发生了什么</h2></div>
-  <p class="hint">这几栏决定信里怎么写，选最接近的那个。</p>
+  <div class="step-head"><div class="num">2</div><h2>发生了什么</h2>
+    <span class="stepcount">第 2 步 / 共 2 步 · 最后一步</span></div>
+  <p class="hint">这几栏决定信里怎么写，选最接近的那个。选完点底部按钮就出结果。</p>
 
   <label>追踪页说包裹放在哪？</label>
   <select id="claimLoc">
@@ -286,6 +301,7 @@
 </section>
 
 <button class="btn wide" id="gen">生成三封信 →</button>
+<p class="after-gen">生成后随时可以回头改，改完再点一次就行。<b>内容不出这个浏览器。</b></p>
 
 <!-- ══ 结果 ══ -->
 <section id="out">
@@ -657,6 +673,32 @@ function showTab(t){
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
   $("#copied").classList.remove("show");
 }
+
+/* 「先看一个例子」：填入真实案例并直接生成，让用户在填表前先看到产出 */
+$("#demo").addEventListener("click", ()=>{
+  const set = (id,v) => { const el = $("#"+id); if(el) el.value = v; };
+  set("seller", "Korean shop");
+  set("order", "#249541");
+  set("tracking", "SE261123UZLW");
+  set("carrier", "Intelcom / Dragonfly");
+  set("orderDate", "2026-11-30");
+  set("amount", "73.97");
+  set("items", "1 x Dr.Melaxin EYEPHALT Eyebag Cream 10ml\n1 x Celimax Vita-A Retinal Shot 50ml\n1 x Celimax NONI Energy Ampoule 10ml");
+  set("claimLoc", "mailbox");
+  set("contactDate", "");
+  set("contactReply", "");
+  set("name", "你的名字");
+  set("email", "you@example.com");
+
+  const pick = (n,v)=>{ const el = document.querySelector(`input[name="${n}"][value="${v}"]`); if(el) el.checked = true; };
+  pick("photo","public"); pick("checked","yes"); pick("other","yes");
+
+  LETTERS = build();
+  $("#checklist").innerHTML = checklistHTML();
+  $("#out").style.display = "block";
+  showTab("seller");
+  $("#out").scrollIntoView({behavior:"smooth", block:"start"});
+});
 
 $("#gen").addEventListener("click", ()=>{
   if(!val("order") && !val("tracking")){
