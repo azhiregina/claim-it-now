@@ -167,6 +167,21 @@
   .wordcount{margin-left:auto;font-size:12.5px;color:var(--ink3)}
   .editednote{font-size:11.5px;color:var(--warn);font-weight:700}
 
+  /* 投递通道 */
+  .sendto{
+    display:none;background:#f2f7ff;border:1px solid #cfdefb;border-radius:11px;
+    padding:14px 16px;margin-bottom:16px;font-size:13.5px;line-height:1.65;color:#1a3a8f;
+  }
+  .sendto.show{display:block}
+  .sendto .shead{font-weight:800;margin-bottom:8px;font-size:13px;
+                 letter-spacing:.02em;text-transform:uppercase}
+  .sendto .srow{margin-bottom:7px}
+  .sendto .srow:last-child{margin-bottom:0}
+  .sendto .sk{font-weight:700}
+  .sendto a{color:#1a3a8f;font-weight:700;text-decoration:underline}
+  .sendto code{background:#fff;padding:1px 6px;border-radius:4px;font-size:12.5px;
+               border:1px solid #cfdefb}
+
   .missing{
     display:none;background:var(--warn-soft);border:1px solid #f2d9a8;border-radius:10px;
     padding:12px 15px;margin-bottom:16px;font-size:13.5px;color:#7c4a03;line-height:1.6;
@@ -420,6 +435,8 @@
     <span data-zh>发之前随便改。还留着占位符的，下面会提示。</span>
   </p>
 
+  <div class="sendto" id="sendto"></div>
+
   <div class="missing" id="missing"></div>
 
   <div class="cards" id="cards">
@@ -587,15 +604,22 @@ function photoPara(){
     body:"The carrier's photo appears to show my door, but no parcel was present when I checked. Either it was removed after the photo was taken, or the photo does not correspond to my unit."};
   if(p==="unclear") return {head:"The delivery photo is unreadable",
     body:"A delivery photo was provided, but it is too small or too dark to identify what it shows or where it was taken. It does not establish a delivery to my address."};
+  // ★ 「policy 规定必须发照片」这句只对确实有此政策的承运商写，否则等于替用户编事实
+  const c = (val("carrier") || "").toLowerCase();
+  const hasPhotoPolicy = c.includes("intelcom") || c.includes("dragonfly");
   return {head:"No proof of delivery was ever provided",
-    body:"The carrier's published policy states that a delivery photo is emailed whenever a parcel is not handed over directly. I never received one."};
+    body: hasPhotoPolicy
+      ? "Intelcom's published policy states that a delivery photo is emailed whenever a parcel is not handed over directly. I never received one."
+      : "No delivery photo was provided, and no location was recorded for this delivery. Nothing establishes that the parcel was handed over or left somewhere secure."};
 }
 
 /* ── 生成 ─────────────────────────────── */
 function build(){
   const seller  = val("seller")   || "[SELLER]";
-  const order   = val("order")    || "[ORDER NUMBER]";
   const track   = val("tracking") || "";
+  // 只填追踪号时，别再吐 [ORDER NUMBER] —— 用追踪号当标识，并在信里说清
+  const order   = val("order") || (track ? track : "[ORDER NUMBER]");
+  const orderIsTracking = !val("order") && !!track;
   const carrier = val("carrier")  || "the carrier";
   const name    = val("name")     || "[YOUR NAME]";
   const items   = (val("items") || "[ITEMS]").split("\n").map(s=>"   "+s.trim()).filter(s=>s.trim().length>3).join("\n");
@@ -614,7 +638,9 @@ function build(){
   const sellerBody =
 `Hi ${seller},
 
-I placed Order ${order}${oDate ? " on " + oDate : ""}, shipped via ${carrier}${trackLine}.
+${orderIsTracking
+  ? `I am writing about the shipment under tracking number ${track}${oDate ? ", ordered on " + oDate : ""}, carried by ${carrier}.`
+  : `I placed Order ${order}${oDate ? " on " + oDate : ""}, shipped via ${carrier}${trackLine}.`}
 
 Items:
 ${items}
@@ -644,7 +670,6 @@ I am the recipient of ${track ? "tracking " + track : "the shipment for order " 
 
 ${dDate ? `On ${dDate} the tracking record was updated to delivered.` : "The tracking record was updated to delivered."} It states the parcel was ${locRec}. That is not what happened.
 
-${ph.head}.
 ${ph.body}
 
 ${other ? "A second parcel from the same delivery run reached me that day. This one did not.\n\n" : ""}${checked ? "I have checked my mailbox, the mailroom, the area around the building, and asked building staff. Nothing has been found.\n\n" : ""}Please provide:
@@ -758,6 +783,76 @@ function findPlaceholders(text){
   (text.match(/\[[A-Z][A-Z \/]{2,}\]/g) || []).forEach(m => found.add(m));
   return [...found];
 }
+/* ── 每封信该发到哪（这是「能不能真用」的最后一公里）── */
+function knownCarrierChannel(carrier){
+  const c = (carrier || "").toLowerCase();
+  if(c.includes("intelcom") || c.includes("dragonfly"))
+    return {name:"Intelcom / Dragonfly",
+            phone:"(514) 807-6086", phone2:"1-833-640-2301", tel:"+15148076086",
+            note:T("No recipient email — phone is the only channel. Note the case number and the agent's name.",
+                   "他们没有收件人邮箱，电话是唯一通道。记下工单号和接线人名字。")};
+  if(c.includes("canada post") || c.includes("postes"))
+    return {name:"Canada Post", phone:"1-866-607-6301", phone2:"", tel:"+18666076301",
+            note:T("Open a service ticket, then escalate to the Ombudsman if it stalls 30+ days.",
+                   "先开服务工单；30 天没解决可以升级到 Ombudsman。")};
+  if(c.includes("ups"))
+    return {name:"UPS", phone:"1-800-742-5877", phone2:"", tel:"+18007425877",
+            note:T("File a claim on ups.com; keep the tracking number handy.",
+                   "在 ups.com 上开索赔；准备好追踪号。")};
+  if(c.includes("fedex"))
+    return {name:"FedEx", phone:"1-800-463-3339", phone2:"", tel:"+18004633339",
+            note:T("Claims are filed online under 'Claims' on fedex.com.",
+                   "索赔在 fedex.com 的 Claims 页提交。")};
+  if(c.includes("purolator"))
+    return {name:"Purolator", phone:"1-888-744-7123", phone2:"", tel:"+18887447123",
+            note:"", };
+  return null;
+}
+
+function renderSendTo(){
+  const box = $("#sendto");
+  if(!box) return;
+  const carrier = val("carrier");
+  const seller = val("seller") || T("the seller","卖家");
+  const ch = knownCarrierChannel(carrier);
+  const zh = LANG() === "zh";
+
+  const lines = [];
+  if(currentTab === "seller"){
+    lines.push(zh
+      ? `<span class="sk">① 卖家</span> → 直接回复你收到的那封「订单确认」邮件（保留原线程，别新开主题）。没有邮件的话，去订单页找 Contact seller / Help with this order。`
+      : `<span class="sk">① Seller</span> → reply to your order-confirmation email (same thread — don't start a new subject). No email? Use Contact seller / Help with this order on the order page.`);
+  } else if(currentTab === "carrier"){
+    if(ch){
+      lines.push(zh
+        ? `<span class="sk">② 承运商 ${ch.name}</span> → 打电话 <a href="tel:${ch.tel}">${ch.phone}</a>${ch.phone2 ? ` 或 <a href="tel:${ch.phone2.replace(/[^0-9+]/g,"")}">${ch.phone2}</a>` : ""}。${ch.note}`
+        : `<span class="sk">② Carrier: ${ch.name}</span> → call <a href="tel:${ch.tel}">${ch.phone}</a>${ch.phone2 ? ` or <a href="tel:${ch.phone2.replace(/[^0-9+]/g,"")}">${ch.phone2}</a>` : ""}. ${ch.note}`);
+      lines.push(zh
+        ? `也可以同时把这段发给卖家，让他以商业客户身份去追 —— 比你自己问有力。`
+        : `Also send this to the seller so they chase it as a business customer — that carries more weight than you asking alone.`);
+    } else {
+      lines.push(zh
+        ? `<span class="sk">② 承运商</span> → 在他们官网找 <b>Claims</b> / <b>Report an issue</b> 提交；也可以打电话（追踪页上通常有号码）。同时把这段发给卖家，让他以商业客户身份去追 —— 比你自己问有力。`
+        : `<span class="sk">② Carrier</span> → use <b>Claims</b> / <b>Report an issue</b> on their website, or the phone number on their tracking page. Also send it to the seller so they chase it as a business customer — that carries more weight than you asking alone.`);
+    }
+  } else if(currentTab === "bank"){
+    lines.push(zh
+      ? `<span class="sk">③ 发卡行</span> → <b>不要发邮件</b>。加拿大银行走 App 里的「争议 / Dispute this transaction」，或者打背面电话。<b>把这段贴进争议描述框，或者做成附件上传。</b>`
+      : `<span class="sk">③ Card issuer</span> → <b>do not email this</b>. Canadian banks take disputes through the app ("Dispute this transaction") or the number on the back of your card. <b>Paste this into the dispute description, or attach it as a file.</b>`);
+    lines.push(zh
+      ? `手上要有：扣款记录、订单确认、跟卖家/承运商的往来、投递照片。`
+      : `Have ready: the charge record, the order confirmation, your correspondence, and the delivery photo.`);
+  } else {
+    lines.push(zh
+      ? `<span class="sk">④ 电话</span> → 先打承运商${ch ? ` <a href="tel:${ch.tel}">${ch.phone}</a>` : ""}，谈不下来再打卖家。照着念，不用即兴。<br>挂电话前一定拿到：<b>工单号 · 接线人名字 · 索赔时限</b>。`
+      : `<span class="sk">④ Phone</span> → call the carrier first${ch ? ` <a href="tel:${ch.tel}">${ch.phone}</a>` : ""}, then the seller. Read it out — no improvising.<br>Before you hang up, get all three: <b>case number · the agent's name · the claim deadline</b>.`);
+  }
+
+  box.innerHTML = `<div class="shead">${zh ? "这封发到哪" : "Where to send this"}</div>` +
+                  lines.map(l=>`<div class="srow">${l}</div>`).join("");
+  box.classList.add("show");
+}
+
 function renderMissing(){
   const box = $("#missing");
   if(!box) return;
@@ -833,6 +928,7 @@ function showTab(t){
   $("#wc").textContent = chars ? `${chars} ${T("characters","字符")}` : "";
   $("#editednote").textContent = (t in EDITS) ? T("edited","已修改") : "";
 
+  renderSendTo();
   renderMissing();
   document.querySelectorAll(".card").forEach(b=>b.classList.toggle("on", b.dataset.t===t));
   $("#copied").classList.remove("show");
