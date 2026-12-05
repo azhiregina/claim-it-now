@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Parcel marked delivered but never arrived? Write the claim letters in 3 minutes</title>
-<meta name="description" content="Free tool: when a courier marks your parcel delivered but it never arrived, generate the seller letter, the carrier letter, the chargeback letter and a phone script. No signup, nothing uploaded, runs in your browser.">
-<meta property="og:title" content="Parcel says delivered, but you never got it?">
+<title>Claim It Now — parcel marked delivered but never arrived?</title>
+<meta name="description" content="Claim It Now: when a courier marks your parcel delivered but it never arrived, generate the seller letter, the carrier letter, the chargeback letter and a phone script. Free, no signup, nothing uploaded, runs in your browser.">
+<meta property="og:site_name" content="Claim It Now">
+<meta property="og:title" content="Claim It Now — parcel says delivered, you never got it">
 <meta property="og:description" content="Generate the claim letters — seller, carrier, chargeback — plus a phone script. Free, no signup, nothing leaves your browser.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
@@ -25,14 +26,16 @@
   }
   .wrap{max-width:780px;margin:0 auto;padding:0 20px 140px}
 
-  .topbar{display:flex;justify-content:flex-end;padding:16px 0 0}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:18px 0 0}
+  .brand{font-size:15px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+  .brand em{font-style:normal;color:var(--accent)}
   .langbtn{
     padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;
     font:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;
   }
   .langbtn:hover{border-color:var(--accent);color:var(--accent)}
 
-  header{padding:26px 0 34px;border-bottom:1px solid var(--line)}
+  header{padding:20px 0 34px;border-bottom:1px solid var(--line)}
   .freetag{
     display:inline-block;background:#eafaf3;color:var(--ok);border:1px solid #b6e6d2;
     font-size:11.5px;font-weight:800;letter-spacing:.05em;padding:4px 11px;border-radius:999px;
@@ -222,6 +225,7 @@
 <div class="wrap">
 
 <div class="topbar">
+  <span class="brand">Claim <em>It</em> Now</span>
   <button class="langbtn" id="langbtn"><span data-en>中文</span><span data-zh>English</span></button>
 </div>
 
@@ -496,6 +500,7 @@
 </section>
 
 <footer>
+  <div style="font-size:13px;font-weight:800;color:var(--ink2);margin-bottom:10px">Claim <em style="font-style:normal;color:var(--accent)">It</em> Now</div>
   <b><span data-en>This tool never connects to the internet.</span><span data-zh>这个工具不联网。</span></b>
   <span data-en>Everything you type stays in this browser tab. No server, no database, no analytics. Close the tab and it's gone.</span>
   <span data-zh>你填的内容只留在这个浏览器标签页里。没有服务器、没有数据库、没有统计。关掉标签页就没了。</span>
