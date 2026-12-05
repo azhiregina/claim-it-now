@@ -1,4 +1,6 @@
-# Parcel marked delivered but never arrived? Write the claim letters.
+# Claim It Now
+
+**Parcel marked delivered but never arrived? Write the claim letters.**
 
 **Live**: https://azhiregina.github.io/parcel-claim/
 **Source**: a single HTML file. Download it, double-click it. No build step, no dependencies, no server.
